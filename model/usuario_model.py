@@ -1,4 +1,4 @@
-from model.entities.user_entity import UsuarioEntity
+from model.entities.usuario_entity import UsuarioEntity
 
 class UsuarioModel:
     def __init__(self,instance_db):
@@ -19,6 +19,19 @@ class UsuarioModel:
             data_usuario.append(entity)
         
         return data_usuario
-            
-            
-        
+    
+    def update_usuario(self,entity:UsuarioEntity):
+        tp = (entity.id_usuario,entity.username,entity.password)
+        self._db.insert_db(consulta="sp_actualizar_usuario",params=tp)
+
+    def delete_usuario(self,id):
+        self._db.delete_db(consulta="sp_eliminar_usuario",id=id)
+    
+    def validate_user_password(self,username,password):
+        tp = (username,password)
+        data = self._db.get_by_data(consulta="sp_validar_credenciales",params=tp)
+        print(data)
+        if data[0][0]==1:
+            return True
+        else:
+            return False
