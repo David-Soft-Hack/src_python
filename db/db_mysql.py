@@ -29,7 +29,7 @@ class DBMySql:
     def _open(self):
         try:
             self._cursor = self._conexion.cursor()
-            print("Se creo correctamnte el cursor")
+            #print("Se creo correctamnte el cursor")
         except Exception as e:
              print(f"Error en la activación del comando: {e}")
              self._close()
@@ -37,34 +37,43 @@ class DBMySql:
     def _close(self):
         if self._cursor is not None:
             self._cursor.close()
-            self._conexion.close()
     # endregion
     
 
     #region METODOS GENERICOS PARA CONSULTAS A LA BASE DE DATOS
-    def insert(self,consulta,params:tuple=None):
+    def insert_db(self,consulta,params:tuple=None):
         try:
+            self._open()
             self._cursor.callproc(consulta, params)
             self._conexion.commit()
         except Exception as e:
             print(f"Error en el insert: {e}")
+        finally:
+            self._close()
 
-    def update(self,consulta,params:tuple=None):
+    def update_db(self,consulta,params:tuple=None):
         try:
+            self._open()
             self._cursor.callproc(consulta, params)
             self._conexion.commit()
         except Exception as e:
             print(f"Error en el update: {e}")
+        finally:
+            self._close()
 
-    def delete(self,consulta,id):
+    def delete_db(self,consulta,id):
         try:
+            self._open()
             self._cursor.callproc(consulta, (id,))
             self._conexion.commit()
         except Exception as e:
             print(f"Error en la activación del comando: {e}")
+        finally:
+            self._close()
 
-    def getData(self,consulta):
+    def get_data_db(self,consulta):
         try:
+            self._open()
             self._cursor.callproc(consulta)
             data =[]
             for result in self._cursor.stored_results():
@@ -75,4 +84,22 @@ class DBMySql:
         except Exception as e:
             print(f"Error en el getData: {e}")
             return []
+        finally:
+            self._close()
+
+    def get_by_data(self, consulta,params):
+        try:
+            self._open()
+            self._cursor.callproc(consulta,params)
+            data =[]
+            for result in self._cursor.stored_results():
+                for row in result.fetchall():
+                    data.append(row)
+
+            return data
+        except Exception as e:
+            print(f"Error en el get_row_data: {e}") 
+        finally:
+            self._close()
+
     #endregion
